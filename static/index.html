@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Lens — Capital Flow, Narrative &amp; Launchpad Observatory</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SL</div>
+      <div>
+        <h1>Solana Lens</h1>
+        <div class="brand-sub">Capital Flow, Launchpad Survival &amp; Media Studio</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Primary Views">
+      <button class="tab-btn active" data-tab="overview">Overview &amp; Data Story</button>
+      <button class="tab-btn" data-tab="treasuries">Corporate Treasuries</button>
+      <button class="tab-btn" data-tab="launchpads">Narratives &amp; Launchpads</button>
+      <button class="tab-btn" data-tab="token">Token Story &amp; Embeds</button>
+      <button class="tab-btn" data-tab="wallet">Solana Wallet &amp; Blinks</button>
+    </nav>
+
+    <div class="top-actions">
+      <button id="btn-export-png" class="btn btn-purple" title="Download 16:9 PNG Data Story Card">Export Story PNG</button>
+      <button id="btn-refresh" class="btn btn-primary">Refresh Live Data</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" id="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">SOL Benchmark</div><div class="kpi-value" id="kpi-sol">Loading...</div><div class="kpi-sub" id="kpi-sol-sub">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Public SOL Treasuries</div><div class="kpi-value" id="kpi-corp">-</div><div class="kpi-sub" id="kpi-corp-sub">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Fastest Narrative Velocity</div><div class="kpi-value" id="kpi-narr">-</div><div class="kpi-sub" id="kpi-narr-sub">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">New-Pool &gt;$10k Survival</div><div class="kpi-value" id="kpi-surv">-</div><div class="kpi-sub" id="kpi-surv-sub">-</div></div>
+    </section>
+
+    <!-- TAB 1: OVERVIEW & DATA STORY -->
+    <section class="panel active" id="panel-overview">
+      <div class="grid-1-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">SOL 30-Day Price vs. Volume</h2>
+              <p class="card-desc">Macro anchor for corporate treasury valuation and DEX turnover.</p>
+            </div>
+            <span class="badge badge-green" id="snap-badge">Snapshot #...</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-sol-macro" class="chart-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="story-headline">Synthesizing live Solana data story...</h2>
+              <p class="card-desc">Auto-generated analyst takeaways backed by CoinGecko API metrics.</p>
+            </div>
+          </div>
+          <ul class="takeaway-list" id="story-takeaways"></ul>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Newsletter / Substack Brief (Markdown)</h2>
+              <p class="card-desc">Ready-to-publish data story with inline citations and attribution.</p>
+            </div>
+            <button class="btn" id="btn-copy-md">Copy Markdown</button>
+          </div>
+          <pre class="code-box" id="story-markdown"></pre>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Ready-to-Post X Thread</h2>
+              <p class="card-desc">4-part thread compiled directly from live CoinGecko endpoints.</p>
+            </div>
+            <button class="btn" id="btn-copy-thread">Copy Thread</button>
+          </div>
+          <pre class="code-box" id="story-thread"></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Solana Ecosystem Blue-Chip Leaders</h2>
+            <p class="card-desc">Tracks FDV/Market Cap unlock overhang alongside 24h &amp; 7d performance.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Asset</th><th>Price</th><th>Market Cap</th><th>FDV / MCap</th><th>24h Vol</th><th>24h %</th><th>7d %</th></tr>
+            </thead>
+            <tbody id="table-leaders"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CORPORATE TREASURIES -->
+    <section class="panel" id="panel-treasuries">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Top Corporate SOL Holders</h2>
+              <p class="card-desc">Public equity balance sheets holding Solana via CoinGecko Public Treasury API.</p>
+            </div>
+            <span class="badge badge-purple" id="treasury-hhi">HHI: -</span>
+          </div>
+          <div class="chart-wrap tall">
+            <canvas id="chart-treasury-bars" class="chart-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">SOL Price Shock Stress Simulator</h2>
+              <p class="card-desc">Simulate how corporate SOL treasury NAV reacts to SOL drawdowns or rallies.</p>
+            </div>
+          </div>
+          <div class="input-row" style="margin-bottom: 14px;">
+            <label for="shock-slider">SOL Price Shock: <strong id="shock-label">0%</strong></label>
+            <input type="range" id="shock-slider" min="-60" max="150" step="5" value="0" />
+            <span class="badge badge-cyan" id="shock-price-badge">Simulated SOL: $0</span>
+          </div>
+          <div id="shock-summary" class="takeaway-list" style="margin-bottom: 14px;"></div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Scenario</th><th>SOL Price</th><th>Total Treasury Value</th><th>Delta vs. Current</th></tr>
+              </thead>
+              <tbody id="table-stress"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">All Public SOL Treasury Companies</h2>
+            <p class="card-desc" id="treasury-cost-basis-note">Includes disclosed entry cost basis &amp; unrealized PnL where reported.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Company</th><th>Ticker</th><th>Country</th><th>Holdings (SOL)</th><th>Current Value</th><th>Entry Basis</th><th>Avg Cost/SOL</th><th>Unrealized PnL</th><th>% Supply</th></tr>
+            </thead>
+            <tbody id="table-treasuries"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NARRATIVES & LAUNCHPADS -->
+    <section class="panel" id="panel-launchpads">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Narrative Capital Velocity Quadrant</h2>
+              <p class="card-desc">24h Price/MCap Change vs. Turnover Velocity (24h Volume / Market Cap).</p>
+            </div>
+          </div>
+          <div class="chart-wrap tall">
+            <canvas id="chart-narratives" class="chart-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Launchpad &amp; DEX Cohort Survival (&gt;$25k Liquidity)</h2>
+              <p class="card-desc">Live megafilter cohort comparison across PumpSwap, LaunchLab, Meteora DBC &amp; AMMs.</p>
+            </div>
+          </div>
+          <div class="chart-wrap tall">
+            <canvas id="chart-dex-survival" class="chart-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Category Rotation Velocity Table</h2>
+            <p class="card-desc">High Vol/MCap ratios reveal where trading capital is rotating fastest.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Category</th><th>Market Cap</th><th>24h Volume</th><th>Capital Velocity</th><th>24h Change</th><th>Rotation Signal</th></tr>
+            </thead>
+            <tbody id="table-narratives"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">DEX Cohort &amp; Churn Risk Audit</h2>
+            <p class="card-desc">Flags venues with &gt;15x 24h Volume/Reserve turnover as elevated wash-churn risk.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Venue / Launchpad</th><th>Sample Pools</th><th>24h Volume</th><th>Median Liquidity</th><th>Median Age</th><th>Median Turnover</th><th>Survival &gt;$25k</th><th>Churn Risk %</th></tr>
+            </thead>
+            <tbody id="table-dex-cohorts"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Live Launchpad &amp; New Pools Attrition Feed</h2>
+            <p class="card-desc">Click any row's "Inspect Story" button to load its 30d holder vs. price curve.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Pool</th><th>DEX</th><th>Price</th><th>Liquidity</th><th>24h Vol</th><th>Turnover</th><th>Buyers/Sellers</th><th>Flag</th><th>Action</th></tr>
+            </thead>
+            <tbody id="table-pools"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TOKEN STORY & EMBEDS -->
+    <section class="panel" id="panel-token">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Token Data-Story &amp; Holder Retention Inspector</h2>
+            <p class="card-desc">Compares 30-day price action against real onchain holder expansion &amp; top-10 whale concentration.</p>
+          </div>
+        </div>
+        <div class="input-row">
+          <input type="text" id="input-mint" placeholder="Enter Solana Token Mint Address..." />
+          <button class="btn btn-primary" id="btn-load-token">Analyze Token Story</button>
+        </div>
+        <div class="preset-row" id="token-presets"></div>
+      </div>
+
+      <div class="grid-1-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="tok-title">Select a token to inspect</h2>
+              <p class="card-desc" id="tok-mint-label">-</p>
+            </div>
+            <span class="badge badge-cyan" id="tok-verdict">-</span>
+          </div>
+          <p id="tok-explanation" style="font-size:13.5px; color:#cbd5e1;"></p>
+          <ul class="takeaway-list" id="tok-metrics"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">30-Day Price vs. Unique Holders Divergence</h2>
+              <p class="card-desc">Solid green: Daily Price (USD) • Dashed cyan: Onchain Holder Count</p>
+            </div>
+          </div>
+          <div class="chart-wrap tall">
+            <canvas id="chart-token-story" class="chart-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Embeddable Chart Studio (For Writers, Substack &amp; Blogs)</h2>
+            <p class="card-desc">Drop live-updating CoinGecko-powered Solana charts directly into any webpage via iframe.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-copy-embed">Copy &lt;iframe&gt; Code</button>
+        </div>
+        <div class="input-row" style="margin-bottom:12px;">
+          <label for="embed-widget-select">Widget:</label>
+          <select id="embed-widget-select">
+            <option value="treasuries">Corporate SOL Treasuries</option>
+            <option value="narratives">Narrative Capital Velocity</option>
+            <option value="launchpads">Launchpad Survival Cohorts</option>
+            <option value="token">Current Inspected Token Story</option>
+          </select>
+        </div>
+        <pre class="code-box" id="embed-code-box" style="margin-bottom:14px;"></pre>
+        <iframe id="embed-preview" title="Live Embed Preview" style="width:100%; height:350px; border:1px solid var(--border); border-radius:12px; background:#070b12;"></iframe>
+      </div>
+    </section>
+
+    <!-- TAB 5: SOLANA WALLET & BLINKS -->
+    <section class="panel" id="panel-wallet">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Solana Wallet Ecosystem Health Audit</h2>
+              <p class="card-desc">Connect Phantom/Solflare or paste any Solana address to audit SPL holdings &amp; 30d holder momentum.</p>
+            </div>
+          </div>
+          <div class="input-row" style="margin-bottom:10px;">
+            <input type="text" id="input-wallet" placeholder="Solana Wallet Public Key..." />
+            <button class="btn btn-primary" id="btn-audit-wallet">Audit Wallet</button>
+            <button class="btn btn-purple" id="btn-connect-phantom">Connect Phantom</button>
+            <button class="btn" id="btn-sample-wallet">Sample Active Wallet</button>
+          </div>
+          <div id="wallet-summary" class="takeaway-list" style="margin-top:12px;"></div>
+          <div class="table-scroll" style="margin-top:14px;">
+            <table>
+              <thead>
+                <tr><th>Token</th><th>Balance</th><th>Value USD</th><th>Pool Liquidity</th><th>30d Holder Δ</th></tr>
+              </thead>
+              <tbody id="table-wallet"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Solana Action / Blink Research Attestation</h2>
+              <p class="card-desc">Live <code>/actions.json</code> &amp; <code>/api/actions/verify</code> endpoint producing verifiable SPL Memo transactions.</p>
+            </div>
+            <span class="badge badge-purple">Solana Action v2.1.3</span>
+          </div>
+          <p style="font-size:13px; color:var(--muted);">
+            Verify the current CoinGecko research snapshot hash on Solana Mainnet via an unsigned SPL Memo transaction (<code>MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr</code>).
+          </p>
+          <div class="input-row" style="margin-bottom:12px;">
+            <button class="btn" id="btn-inspect-blink">Inspect Action JSON</button>
+            <button class="btn btn-primary" id="btn-build-blink-tx">Build Memo Tx</button>
+            <button class="btn btn-purple" id="btn-sign-blink">Sign with Phantom</button>
+          </div>
+          <pre class="code-box" id="blink-output">Click "Inspect Action JSON" or "Build Memo Tx" to test the live Solana Blink endpoint.</pre>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-attr">
+      <span id="attr-text">Market &amp; onchain data powered by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> &amp; Solana Mainnet RPC.</span>
+      <span>Built for Superteam × CoinGecko Long Tail Hackathon (Analytics, Data &amp; Media Track)</span>
+    </footer>
+  </main>
+
+  <script src="/charts.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

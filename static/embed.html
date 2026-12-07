@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Lens — Live Embed Widget</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    body { background: #070b12; padding: 14px; }
+    .embed-shell {
+      background: #0e1522;
+      border: 1px solid #1e2d45;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .embed-foot {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #8ea0b8;
+    }
+    .embed-foot a { color: #14f195; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="embed-shell">
+    <div class="card-header" style="margin-bottom: 8px;">
+      <div>
+        <h2 class="card-title" id="embed-title">Solana Lens Live Widget</h2>
+        <p class="card-desc" id="embed-sub">Loading live CoinGecko data...</p>
+      </div>
+      <span class="badge badge-green" id="embed-badge">LIVE</span>
+    </div>
+    <div class="chart-wrap" style="height: 235px;">
+      <canvas id="embed-canvas" class="chart-canvas"></canvas>
+    </div>
+    <div class="embed-foot">
+      <span>Solana Lens Live Embed</span>
+      <span>Data powered by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a></span>
+    </div>
+  </div>
+  <script src="/charts.js"></script>
+  <script>
+    (async () => {
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      const widget = parts[1] || "treasuries";
+      const params = new URLSearchParams(window.location.search);
+      const canvas = document.getElementById("embed-canvas");
+      const titleEl = document.getElementById("embed-title");
+      const subEl = document.getElementById("embed-sub");
+      const badgeEl = document.getElementById("embed-badge");
+
+      try {
+        if (widget === "token") {
+          const mint = params.get("mint") || "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
+          const res = await fetch(`/api/token-story?mint=${encodeURIComponent(mint)}`);
+          const tok = await res.json();
+          titleEl.textContent = `${tok.name} (${tok.symbol}) — 30d Price vs. Holders`;
+          subEl.textContent = tok.explanation || "";
+          badgeEl.textContent = tok.verdict || "TOKEN";
+          const pMap = new Map(tok.price_series.map((p) => [new Date(p.ts * 1000).toISOString().slice(0, 10), p.close]));
+          const labels = tok.holder_series.map((h) => h.ts.slice(5, 10));
+          const holders = tok.holder_series.map((h) => h.holders);
+          const prices = tok.holder_series.map((h) => pMap.get(h.ts.slice(0, 10)) || tok.price_usd || 0);
+          window.SolanaCharts.drawDualLineChart(canvas, labels, prices, holders, {
+            primaryLabel: "Price (USD)",
+            secondaryLabel: "Onchain Holders",
+          });
+          return;
+        }
+
+        const res = await fetch("/api/observatory");
+        const obs = await res.json();
+
+        if (widget === "narratives") {
+          titleEl.textContent = "Solana Narrative Capital Velocity";
+          subEl.textContent = "24h Price/MCap Change (%) vs. Capital Velocity (24h Vol / Market Cap %)";
+          badgeEl.textContent = `${obs.narratives.length} Sectors`;
+          const pts = obs.narratives.map((n) => ({
+            label: n.name,
+            x: n.capital_velocity_pct,
+            y: n.change_24h_pct,
+            size: n.volume_24h_usd,
+          }));
+          window.SolanaCharts.drawScatterChart(canvas, pts);
+        } else if (widget === "launchpads") {
+          titleEl.textContent = "Solana DEX & Launchpad Survival (> $25k Reserve)";
+          subEl.textContent = "Share of top-volume pools maintaining >= $25k liquidity depth";
+          badgeEl.textContent = "Megafilter";
+          const items = (obs.cohorts.dex_cohorts || []).map((d) => ({
+            label: d.dex,
+            value: d.survival_25k_pct,
+            valueText: `${d.survival_25k_pct}% ($${window.SolanaCharts.fmtCompact(d.median_reserve_usd)} med)`,
+          }));
+          window.SolanaCharts.drawHorizontalBarChart(canvas, items);
+        } else {
+          titleEl.textContent = "Public Corporate SOL Treasuries";
+          subEl.textContent = `${obs.treasuries.company_count} firms holding ${window.SolanaCharts.fmtCompact(obs.treasuries.total_holdings_sol)} SOL (${obs.treasuries.supply_dominance_pct}% supply)`;
+          badgeEl.textContent = `$${window.SolanaCharts.fmtCompact(obs.treasuries.total_value_usd)}`;
+          const items = (obs.treasuries.companies || []).slice(0, 7).map((c) => ({
+            label: `${c.name} (${c.symbol})`,
+            value: c.holdings_sol,
+            valueText: `${window.SolanaCharts.fmtCompact(c.holdings_sol)} SOL`,
+          }));
+          window.SolanaCharts.drawHorizontalBarChart(canvas, items);
+        }
+      } catch (err) {
+        subEl.textContent = "Widget load error: " + err.message;
+      }
+    })();
+  </script>
+</body>
+</html>
